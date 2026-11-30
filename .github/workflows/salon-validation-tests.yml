@@ -8,6 +8,7 @@ on:
       - 'server/validation.js'
       - 'server/tests/**'
       - 'server/package.json'
+      - 'server/package-lock.json'
       - '.github/workflows/salon-validation-tests.yml'
   pull_request:
     paths:
@@ -29,5 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Install locked server dependencies
+        run: npm ci --ignore-scripts --prefix server
       - name: Run database-free validation tests
         run: npm test --prefix server
