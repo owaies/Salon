@@ -14,7 +14,7 @@ A Node.js/Express appointment-booking application with a static client, session-
 
    ```bash
    cd server
-   npm install
+   npm ci
    ```
 
 2. Copy `.env.example` to `.env` and configure the local database connection and session settings. Keep the local environment file out of source control.
