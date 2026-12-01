@@ -8,7 +8,7 @@ const Schedule = require('./models/Schedule');
 const { normalizeAppointmentSchedule, normalizeScheduleWindow } = require('./appointment-validation');
 
 const app = express();
-const { EMAIL_PATTERN, normalizeLoginCredentials, isBcryptPasswordLengthValid, normalizeServicePayload, normalizeFacilityPayload } = require('./validation');
+const { EMAIL_PATTERN, isEmailWithinByteLimit, normalizeLoginCredentials, isBcryptPasswordLengthValid, normalizeServicePayload, normalizeFacilityPayload } = require('./validation');
 
 app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -114,7 +114,7 @@ app.post('/api/register', async (req, res) => {
     const cleanName = typeof name === 'string' ? name.trim() : '';
     const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
     if (!cleanName || !cleanEmail || typeof password !== 'string') return res.status(400).send('Name, email, and password required');
-    if (cleanName.length > 100 || cleanEmail.length > 254 || !EMAIL_PATTERN.test(cleanEmail) || password.length < 8 || !isBcryptPasswordLengthValid(password)) {
+    if (cleanName.length > 100 || !isEmailWithinByteLimit(cleanEmail) || !EMAIL_PATTERN.test(cleanEmail) || password.length < 8 || !isBcryptPasswordLengthValid(password)) {
         return res.status(400).send('Invalid registration details');
     }
     try {
