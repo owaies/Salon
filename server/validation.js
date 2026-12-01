@@ -1,4 +1,8 @@
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+
+function isEmailWithinByteLimit(email) {
+    return typeof email === 'string' && Buffer.byteLength(email, 'utf8') <= 254;
+}
 
 function isBcryptPasswordLengthValid(password) {
     return typeof password === 'string' && Buffer.byteLength(password, 'utf8') <= 72;
@@ -8,7 +12,7 @@ function normalizeLoginCredentials(email, password) {
     const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
     if (
         !cleanEmail ||
-        cleanEmail.length > 254 ||
+        !isEmailWithinByteLimit(cleanEmail) ||
         !EMAIL_PATTERN.test(cleanEmail) ||
         typeof password !== 'string' ||
         password.length === 0 ||
@@ -22,6 +26,7 @@ function normalizeLoginCredentials(email, password) {
 
 module.exports = {
     EMAIL_PATTERN,
+    isEmailWithinByteLimit,
     isBcryptPasswordLengthValid,
     normalizeLoginCredentials,
     normalizeServicePayload,
@@ -36,7 +41,7 @@ function normalizeServicePayload(payload) {
         ? ''
         : typeof payload.description === 'string' ? payload.description.trim() : null;
     const rawPrice = typeof payload.price === 'string' ? payload.price.trim() : payload.price;
-    const pricePattern = /^(?:\d+(?:\.\d*)?|\.\d+)$/;
+    const pricePattern = /^(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/;
     const price = typeof rawPrice === 'number'
         ? rawPrice
         : typeof rawPrice === 'string' && pricePattern.test(rawPrice) ? Number(rawPrice) : Number.NaN;
