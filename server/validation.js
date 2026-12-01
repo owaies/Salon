@@ -1,4 +1,4 @@
-const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function isEmailWithinByteLimit(email) {
     return typeof email === 'string' && Buffer.byteLength(email, 'utf8') <= 254;
@@ -41,7 +41,7 @@ function normalizeServicePayload(payload) {
         ? ''
         : typeof payload.description === 'string' ? payload.description.trim() : null;
     const rawPrice = typeof payload.price === 'string' ? payload.price.trim() : payload.price;
-    const pricePattern = /^(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/;
+    const pricePattern = /^(?:\d+(?:\.\d*)?|\.\d+)$/;
     const price = typeof rawPrice === 'number'
         ? rawPrice
         : typeof rawPrice === 'string' && pricePattern.test(rawPrice) ? Number(rawPrice) : Number.NaN;
