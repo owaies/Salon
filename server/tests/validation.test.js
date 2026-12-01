@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const {
+    isEmailWithinByteLimit,
     isBcryptPasswordLengthValid,
     normalizeLoginCredentials,
     normalizeServicePayload,
@@ -14,6 +15,22 @@ test('normalizes valid login email addresses', () => {
         normalizeLoginCredentials('  User@Example.COM  ', 'correct horse'),
         { email: 'user@example.com', password: 'correct horse' },
     );
+});
+
+test('enforces the 254-byte UTF-8 email boundary for login and registration', () => {
+    const atLimit = `${'é'.repeat(120)}ab@example.com`;
+    const overLimit = `${'é'.repeat(120)}abc@example.com`;
+
+    assert.equal(Buffer.byteLength(atLimit, 'utf8'), 254);
+    assert.equal(Buffer.byteLength(overLimit, 'utf8'), 255);
+    assert.equal(isEmailWithinByteLimit(atLimit), true);
+    assert.equal(isEmailWithinByteLimit(overLimit), false);
+    assert.equal(isEmailWithinByteLimit(null), false);
+    assert.deepEqual(
+        normalizeLoginCredentials(atLimit, 'valid-password'),
+        { email: atLimit, password: 'valid-password' },
+    );
+    assert.equal(normalizeLoginCredentials(overLimit, 'valid-password'), null);
 });
 
 test('rejects malformed and overlong login email addresses', () => {
