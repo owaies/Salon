@@ -45,7 +45,7 @@ From `server/`, run:
 npm test
 ```
 
-The focused Node test suite covers login email normalization, malformed addresses, and bcrypt's 72-byte password boundary, including multibyte UTF-8 passwords. It does not require a live MySQL database.
+The focused Node test suite covers login email normalization, malformed addresses, the 254-byte UTF-8 email boundary for both login and registration, and bcrypt's 72-byte password boundary, including multibyte UTF-8 input. Email length is measured after trimming and UTF-8 encoding. The suite does not require a live MySQL database.
 
 ## Operational notes
 
