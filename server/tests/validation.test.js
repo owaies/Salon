@@ -64,6 +64,23 @@ test('normalizes valid service details and numeric prices', () => {
     );
 });
 
+test('accepts relative and HTTPS service image URLs', () => {
+    assert.deepEqual(
+        normalizeServicePayload({ name: 'Haircut', price: 25, image: '  /images/haircut.jpg  ' }),
+        { name: 'Haircut', description: '', price: 25, image: '/images/haircut.jpg' },
+    );
+    assert.deepEqual(
+        normalizeServicePayload({ name: 'Haircut', price: 25, image: 'https://cdn.example.com/haircut.jpg' }),
+        { name: 'Haircut', description: '', price: 25, image: 'https://cdn.example.com/haircut.jpg' },
+    );
+});
+
+test('rejects unsafe service image URL schemes', () => {
+    for (const image of ['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>', 'file:///etc/passwd']) {
+        assert.equal(normalizeServicePayload({ name: 'Haircut', price: 25, image }), null, image);
+    }
+});
+
 test('rejects invalid service names, descriptions, images, and prices', () => {
     const invalidPayloads = [
         {},
