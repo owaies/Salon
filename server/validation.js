@@ -45,9 +45,10 @@ function normalizeServicePayload(payload) {
     const price = typeof rawPrice === 'number'
         ? rawPrice
         : typeof rawPrice === 'string' && pricePattern.test(rawPrice) ? Number(rawPrice) : Number.NaN;
-    const image = payload.image == null || payload.image === ''
+    const rawImage = typeof payload.image === 'string' ? payload.image.trim() : payload.image;
+    const image = rawImage == null || rawImage === ''
         ? null
-        : typeof payload.image === 'string' && payload.image.length <= 2048 ? payload.image : undefined;
+        : typeof rawImage === 'string' && rawImage.length <= 2048 ? rawImage : undefined;
 
     if (
         !name ||
@@ -61,10 +62,17 @@ function normalizeServicePayload(payload) {
         return null;
     }
 
+    if (image !== null) {
+        try {
+            const parsedImage = new URL(image, 'https://salon.invalid');
+            if (!['http:', 'https:'].includes(parsedImage.protocol)) return null;
+        } catch {
+            return null;
+        }
+    }
+
     return { name, description, price, image };
 }
-
-
 
 function normalizeFacilityPayload(payload) {
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
